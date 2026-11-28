@@ -4,8 +4,9 @@
 import Base from '../layouts/Base.astro';
 import Encabezado from '../components/Encabezado.astro';
 import TeamBadge from '../components/TeamBadge.astro';
+import LlaveCard from '../components/LlaveCard.astro';
 import { datos, fecha } from '../lib/datos';
-import { NOMBRE_FASE, type Fase, type LadoLlave } from '../lib/estadisticas';
+import { ladosDelCuadro, NOMBRE_FASE, type Fase, type FaseEliminatoria } from '../lib/estadisticas';
 
 const d = await datos();
 const { torneo, cuadro } = d;
@@ -20,12 +21,22 @@ const eliminadosPor = fases
   .map((f) => ({ fase: f, equipos: cuadro.eliminados.filter((e) => e.fase === f) }))
   .filter((g) => g.equipos.length);
 const enJuego = d.equipos.length - cuadro.eliminados.length;
-const marcador = (l: LadoLlave) => (l.goles == null ? '' : `${l.goles}${l.penales != null ? ` (${l.penales})` : ''}`);
+
+// Cuadro de dos lados con el campeón al centro (ver ladosDelCuadro).
+type Llave = (typeof cuadro)['rondas'][number]['llaves'][number];
+type Columna = { tipo: 'ronda'; fase: FaseEliminatoria; lado: 'izq' | 'der'; llaves: Llave[] } | { tipo: 'centro' };
+const lados = ladosDelCuadro(cuadro);
+const final = lados.final;
+const columnas: Columna[] = [
+  ...lados.izq.map((r): Columna => ({ tipo: 'ronda', lado: 'izq', ...r })),
+  { tipo: 'centro' },
+  ...lados.der.toReversed().map((r): Columna => ({ tipo: 'ronda', lado: 'der', ...r })),
+];
 ---
 <Base title="Eliminatoria" description={`Cuadro de octavos, cuartos, semifinal y final de la ${torneo.nombre} ${torneo.temporada}: cruces, resultados y eliminados.`}>
   <Encabezado
     titulo="Eliminatoria"
-    subtitulo={`Pasan los ${n} primeros de la tabla general: 1.º vs ${n}.º, 2.º vs ${n - 1}.º… El ganador de cada llave avanza; el que pierde queda eliminado.`}
+    subtitulo={`Pasan los ${n} primeros de la tabla general: 1.º vs ${n}.º, 2.º vs ${n - 1}.º… En cada ronda se vuelve a ordenar por la tabla: el mejor lugar que sigue vivo enfrenta al peor. El que pierde queda eliminado.`}
   />
   <div class="contenedor py-8">
     {!cuadro.gruposTerminados && (
@@ -39,88 +50,54 @@ const marcador = (l: LadoLlave) => (l.goles == null ? '' : `${l.goles}${l.penale
       <span class="flex items-center gap-2"><span class="text-stone-400 line-through">Equipo</span> Eliminado</span>
       <span class="flex items-center gap-2"><span class="chip">3</span> Lugar en la tabla general</span>
       <span class="ml-auto font-semibold">{enJuego} {enJuego === 1 ? 'equipo' : 'equipos'} con vida</span>
+      <a href="/compartir/eliminatoria.png" download="supercopa-eliminatoria.png" class="boton-primario text-sm">Descargar imagen</a>
     </div>
     <p class="mb-2 text-xs text-stone-500 lg:hidden">Desliza para ver todo el cuadro →</p>
 
     <div class="tarjeta overflow-x-auto bg-stone-100/60 p-3 sm:p-4">
-      <div class="cuadro">
-        {cuadro.rondas.map(({ fase, llaves }, r) => (
-          <section class:list={['ronda', r === cuadro.rondas.length - 1 && 'final']} aria-label={NOMBRE_FASE[fase]}>
-            <header class="ronda-titulo">
-              <h2 class="font-display text-xl font-bold uppercase tracking-wide text-cancha-oscuro">{NOMBRE_FASE[fase]}</h2>
-              <p class="text-xs text-stone-500">{diasDe(fase) || 'Fecha por definir'}</p>
-            </header>
-            <div class="llaves">
-              {llaves.map((l) => {
-                const p = l.partido;
-                const Tag = p ? 'a' : 'div';
-                return (
+      <div class="cuadro" style={`--columnas:${columnas.length}`}>
+        {columnas.map((c) =>
+          c.tipo === 'ronda' ? (
+            <section class="ronda" aria-label={`${NOMBRE_FASE[c.fase]} (${c.lado === 'izq' ? 'lado izquierdo' : 'lado derecho'})`}>
+              <header class="ronda-titulo">
+                <h2 class="font-display text-lg font-bold uppercase tracking-wide text-cancha-oscuro">{NOMBRE_FASE[c.fase]}</h2>
+                <p class="text-xs text-stone-500">{diasDe(c.fase) || 'Fecha por definir'}</p>
+              </header>
+              <div class="llaves">
+                {c.llaves.map((l) => (
                   <div class:list={['llave', l.ganador_id && 'decidida']}>
-                    <Tag
-                      href={p ? `/partidos/${p.id}/` : undefined}
-                      class:list={['tarjeta block w-full overflow-hidden no-underline', p ? 'transition hover:border-cancha hover:shadow' : 'border-dashed']}
-                    >
-                      <div class="flex items-center justify-between bg-cancha-oscuro px-2.5 py-1 text-[11px] font-semibold text-white/80">
-                        <span class="text-oro">{l.clave}</span>
-                        <span class="truncate">
-                          {p ? `${fecha(p.fecha)}${p.hora ? ` · ${p.hora}` : ''}` : 'Por programar'}
-                          {p && p.estado === 'jugado' && ' · Final'}
-                        </span>
-                      </div>
-                      {[l.local, l.visitante].map((lado) => {
-                        const eq = lado.equipo_id ? d.por.equipos.get(lado.equipo_id) : undefined;
-                        return (
-                          <div
-                            class:list={[
-                              'flex h-10 items-center gap-2 border-t border-stone-100 px-2',
-                              lado.avanza === true && 'bg-amber-50 font-bold',
-                              lado.avanza === false && 'text-stone-400',
-                            ]}
-                          >
-                            <span class:list={['h-6 w-1 shrink-0 rounded', lado.avanza ? 'bg-oro' : 'bg-transparent']}></span>
-                            {eq ? (
-                              <>
-                                <span class="chip w-7 shrink-0 px-0 text-center tabular-nums">{lado.siembra ?? '–'}</span>
-                                <span class:list={['shrink-0', lado.avanza === false && 'opacity-40 grayscale']}><TeamBadge equipo={eq} size={22} enlace={false} /></span>
-                                <span class:list={['min-w-0 flex-1 truncate text-sm', lado.avanza === false && 'line-through']} title={eq.nombre}>{eq.nombre}</span>
-                              </>
-                            ) : (
-                              <span class="min-w-0 flex-1 truncate text-sm italic text-stone-400">{lado.pendiente ?? 'Por definir'}</span>
-                            )}
-                            <span class="shrink-0 font-display text-lg font-bold tabular-nums">{marcador(lado)}</span>
-                          </div>
-                        );
-                      })}
-                      {p && sede(p.sede_id) && <p class="truncate border-t border-stone-100 px-2.5 py-1 text-[11px] text-stone-500">{sede(p.sede_id)}</p>}
-                    </Tag>
+                    <LlaveCard llave={l} equipos={d.por.equipos} sede={sede(l.partido?.sede_id)} />
                   </div>
-                );
-              })}
-            </div>
-          </section>
-        ))}
-        {cuadro.rondas.length > 0 && (
-          <section class="ronda campeon" aria-label="Campeón">
-            <header class="ronda-titulo">
-              <h2 class="font-display text-xl font-bold uppercase tracking-wide text-cancha-oscuro">Campeón</h2>
-              <p class="text-xs text-stone-500">{diasDe('final') || 'Por definir'}</p>
-            </header>
-            <div class="llaves">
-              <div class:list={['llave', campeon && 'decidida']}>
-                <div class:list={['w-full rounded-xl p-4 text-center', campeon ? 'bg-cancha-oscuro text-white shadow-lg ring-2 ring-oro' : 'tarjeta border-dashed']}>
-                  <div class="text-4xl" aria-hidden="true">🏆</div>
+                ))}
+              </div>
+            </section>
+          ) : (
+            <section class="ronda centro" aria-label="Final y campeón">
+              <header class="ronda-titulo">
+                <h2 class="font-display text-xl font-bold uppercase tracking-wide text-cancha-oscuro">Campeón</h2>
+                <p class="text-xs text-stone-500">{diasDe('final') || 'Por definir'}</p>
+              </header>
+              <div class="llaves justify-center gap-5">
+                <div class:list={['rounded-xl p-5 text-center', campeon ? 'bg-cancha-oscuro text-white shadow-lg ring-2 ring-oro' : 'tarjeta border-dashed']}>
+                  <div class="text-5xl" aria-hidden="true">🏆</div>
                   {campeon ? (
                     <>
-                      <div class="mt-2 flex justify-center"><TeamBadge equipo={campeon} size={56} enlace={false} /></div>
-                      <a href={`/equipos/${campeon.id}/`} class="mt-2 block font-display text-xl font-bold text-oro no-underline hover:underline">{campeon.nombre}</a>
+                      <div class="mt-2 flex justify-center"><TeamBadge equipo={campeon} size={64} enlace={false} /></div>
+                      <a href={`/equipos/${campeon.id}/`} class="mt-2 block font-display text-2xl font-bold text-oro no-underline hover:underline">{campeon.nombre}</a>
                     </>
                   ) : (
                     <p class="mt-2 text-sm italic text-stone-400">Ganador de la final</p>
                   )}
                 </div>
+                {final && (
+                  <div>
+                    <h3 class="mb-1 text-center font-display text-sm font-bold uppercase tracking-wide text-cancha-oscuro">{NOMBRE_FASE.final}</h3>
+                    <LlaveCard llave={final} equipos={d.por.equipos} sede={sede(final.partido?.sede_id)} />
+                  </div>
+                )}
               </div>
-            </div>
-          </section>
+            </section>
+          ),
         )}
       </div>
     </div>
@@ -157,43 +134,18 @@ const marcador = (l: LadoLlave) => (l.goles == null ? '' : `${l.goles}${l.penale
 </Base>
 
 <style>
-  /* Columnas del cuadro: cada llave ocupa la misma altura dentro de su ronda, así la
-     llave k de una ronda queda centrada entre las llaves 2k y 2k+1 de la anterior. */
+  /* Cuadro de dos lados: octavos → cuartos → semifinal | campeón y final | semifinal ← cuartos ← octavos.
+     Las llaves de cada ronda se reparten a lo alto de la columna. */
   .cuadro {
-    --gap: 1.25rem;
-    --linea: var(--color-stone-300, #d6d3d1);
+    --gap: 0.6rem;
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 15.5rem;
+    grid-template-columns: repeat(var(--columnas), minmax(14rem, 1fr));
     min-height: 44rem;
   }
-  .ronda { display: flex; flex-direction: column; }
-  .ronda-titulo { height: 3.5rem; padding: 0 var(--gap); }
-  .llaves { display: flex; flex: 1; flex-direction: column; }
-  .llave { position: relative; display: flex; flex: 1; align-items: center; padding: 0.4rem var(--gap); }
-  .campeon .llave { padding-right: 0; }
-
-  /* Línea que entra desde la ronda anterior. */
-  .ronda + .ronda .llave::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 50%;
-    width: var(--gap);
-    border-top: 2px solid var(--linea);
-  }
-  /* Línea que sale hacia la siguiente ronda: la de arriba baja y la de abajo sube. */
-  .ronda:not(.campeon) .llave::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    width: var(--gap);
-    height: 50%;
-    border-right: 2px solid var(--linea);
-  }
-  .ronda:not(.campeon) .llave:nth-child(odd)::after { top: 50%; border-top: 2px solid var(--linea); }
-  .ronda:not(.campeon) .llave:nth-child(even)::after { bottom: 50%; border-bottom: 2px solid var(--linea); }
-  .ronda.final .llave::after { height: 0; border-right: 0; }
-  /* El camino del ganador hacia la siguiente ronda, en dorado. */
-  .llave.decidida::after { border-color: var(--color-oro, #e2b33a) !important; }
+  .ronda { display: flex; flex-direction: column; padding: 0 var(--gap); }
+  .ronda-titulo { height: 3.5rem; text-align: center; }
+  .centro { min-width: 16rem; }
+  .llaves { display: flex; flex: 1; flex-direction: column; justify-content: space-around; }
+  .llave { padding: 0.4rem 0; }
+  .llave.decidida :global(.tarjeta) { border-color: var(--color-oro, #e2b33a); }
 </style>

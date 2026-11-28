@@ -5,13 +5,14 @@ import { datos } from '../../lib/datos';
 import { imagenesCompartir, TAMANO } from '../../lib/imagenes';
 
 const d = await datos();
-const imagenes = (await imagenesCompartir()).filter((i) => i.formato === 'post');
+const imagenes = (await imagenesCompartir()).filter((i) => i.formato !== 'og');
 const secciones = [...Map.groupBy(imagenes, (i) => i.seccion)];
 const ancla = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '-');
 const { ancho, alto } = TAMANO.post;
+const aspecto = (f: keyof typeof TAMANO) => (f === 'horizontal' ? 'aspect-video object-contain' : 'aspect-[4/5] object-cover');
 ---
 <Base title="Imágenes para compartir" description={`Imágenes de grupos, posiciones, jornadas y estadísticas de la ${d.torneo.nombre}, listas para Facebook e Instagram.`}>
-  <Encabezado titulo="Para compartir" subtitulo={`Imágenes de ${ancho}×${alto} (formato vertical 4:5 de Facebook e Instagram) con texto sugerido. Se actualizan solas cada vez que se publica el sitio.`}>
+  <Encabezado titulo="Para compartir" subtitulo={`Imágenes de ${ancho}×${alto} (formato vertical 4:5 de Facebook e Instagram; el cuadro de eliminatoria, horizontal 1920×1080) con texto sugerido. Se actualizan solas cada vez que se publica el sitio.`}>
     <nav class="mt-4 flex flex-wrap gap-2" aria-label="Secciones">
       {secciones.map(([s]) => <a href={`#${ancla(s)}`} class="chip bg-white/15 text-white no-underline hover:bg-white/25">{s}</a>)}
     </nav>
@@ -25,7 +26,7 @@ const { ancho, alto } = TAMANO.post;
           {lista.map((i) => (
             <article class="tarjeta flex flex-col overflow-hidden">
               <a href={`/compartir/${i.id}.png`} target="_blank" rel="noopener" class="block bg-stone-900">
-                <img src={`/compartir/${i.id}.png`} alt={i.titulo} width={ancho} height={alto} loading="lazy" class="aspect-[4/5] w-full object-cover" />
+                <img src={`/compartir/${i.id}.png`} alt={i.titulo} width={TAMANO[i.formato].ancho} height={TAMANO[i.formato].alto} loading="lazy" class:list={['w-full', aspecto(i.formato)]} />
               </a>
               <div class="flex flex-1 flex-col gap-3 p-4">
                 <h3 class="text-lg text-cancha-oscuro">{i.titulo}</h3>

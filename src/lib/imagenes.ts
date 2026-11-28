@@ -1,18 +1,20 @@
 // Imágenes para compartir en redes (Facebook/Instagram) generadas en el build.
 //  - 'post': 1080×1350 (4:5), el formato que más espacio ocupa en el feed.
 //  - 'og':   1200×630, vista previa de enlaces (og:image).
+//  - 'horizontal': 1920×1080 (16:9), para el cuadro de eliminatoria.
 // Se dibujan con Satori, que convierte el texto en trazos con las fuentes de
 // src/assets/fonts: el resultado no depende de las fuentes del servidor.
 import { readFileSync } from 'node:fs';
 import satori from 'satori';
 import sharp from 'sharp';
 import { datos, fechaSinAnio, iniciales, type Datos } from './datos';
-import { equipoDelGol, estadisticasPlantillas, NOMBRE_FASE } from './estadisticas';
+import { equipoDelGol, estadisticasPlantillas, ladosDelCuadro, NOMBRE_FASE, type LadoLlave, type Llave } from './estadisticas';
 
-export type Formato = 'post' | 'og';
+export type Formato = 'post' | 'og' | 'horizontal';
 export const TAMANO: Record<Formato, { ancho: number; alto: number }> = {
   post: { ancho: 1080, alto: 1350 },
   og: { ancho: 1200, alto: 630 },
+  horizontal: { ancho: 1920, alto: 1080 },
 };
 
 const C = {
@@ -145,6 +147,43 @@ async function marcoPost(d: Datos, titulo: string, subtitulo: string | undefined
       { justifyContent: 'space-between', alignItems: 'center', borderTop: `2px solid ${C.linea}`, paddingTop: 18, marginTop: 20, flexShrink: 0 },
       texto(titular(30, { color: C.oro, textTransform: 'none', letterSpacing: 1 }), dominio()),
       texto({ fontSize: 24, color: C.tenue }, `${d.torneo.edicion} · ${d.torneo.sede_general.split(',')[0]}`),
+    ),
+  );
+}
+
+async function marcoHorizontal(d: Datos, titulo: string, subtitulo: string, contenido: Hijo): Promise<Nodo> {
+  const { ancho, alto } = TAMANO.horizontal;
+  return h(
+    'div',
+    {
+      width: ancho,
+      height: alto,
+      flexDirection: 'column',
+      padding: '40px 48px 30px',
+      color: C.blanco,
+      fontFamily: 'Barlow',
+      backgroundColor: C.oscuro,
+      backgroundImage: `radial-gradient(circle at 50% 55%, rgba(226,179,58,0.22), rgba(226,179,58,0) 40%), linear-gradient(160deg, ${C.cancha}, ${C.oscuro} 65%)`,
+    },
+    h(
+      'div',
+      { alignItems: 'center', gap: 24, flexShrink: 0 },
+      img(await dataUri('/logo-oficial.jpg', 96, 'cover'), 96, { borderRadius: 96, border: `4px solid ${C.oro}` }),
+      h(
+        'div',
+        { flexDirection: 'column', flex: 1 },
+        texto(titular(26, { color: C.oro, letterSpacing: 3, fontWeight: 600 }), `${d.torneo.nombre} ${d.torneo.temporada}`),
+        texto(titular(72, { marginTop: 2 }), titulo),
+      ),
+      texto({ fontSize: 26, color: C.tenue, maxWidth: 640, textAlign: 'right', justifyContent: 'flex-end', lineHeight: 1.25 }, subtitulo),
+    ),
+    h('div', { height: 4, background: C.oro, borderRadius: 2, marginTop: 18, marginBottom: 12, flexShrink: 0, width: 140 }),
+    h('div', { flex: 1, minHeight: 0 }, contenido),
+    h(
+      'div',
+      { justifyContent: 'space-between', alignItems: 'center', borderTop: `2px solid ${C.linea}`, paddingTop: 14, marginTop: 12, flexShrink: 0 },
+      texto(titular(28, { color: C.oro, textTransform: 'none', letterSpacing: 1 }), dominio()),
+      texto({ fontSize: 22, color: C.tenue }, `${d.torneo.edicion} · ${d.torneo.sede_general.split(',')[0]}`),
     ),
   );
 }
@@ -973,6 +1012,99 @@ export async function imagenesCompartir(): Promise<ImagenCompartir[]> {
           ),
         );
       },
+    });
+  }
+
+  // Eliminatoria: el cuadro de dos lados con el campeón al centro, como en /eliminatoria/.
+  if (d.cuadro.rondas.length) {
+    const cuadro = d.cuadro;
+    const lados = ladosDelCuadro(cuadro);
+    const campeon = cuadro.campeon_id ? d.por.equipos.get(cuadro.campeon_id) : undefined;
+    const vivos = d.equipos.length - cuadro.eliminados.length;
+    const llaveImg = async (l: Llave<Partido>, ancho: number) => {
+      const p = l.partido;
+      const fila = async (x: LadoLlave) => {
+        const e = x.equipo_id ? d.por.equipos.get(x.equipo_id) : undefined;
+        const gana = x.avanza === true;
+        const fuera = x.avanza === false;
+        return h(
+          'div',
+          { alignItems: 'center', gap: 8, height: 44, padding: '0 10px 0 6px', borderTop: `1px solid ${C.linea}`, background: gana ? 'rgba(226,179,58,0.16)' : 'transparent' },
+          h('div', { width: 4, height: 28, borderRadius: 2, background: gana ? C.oro : 'transparent', flexShrink: 0 }),
+          e
+            ? [
+                texto(titular(18, { width: 26, height: 22, borderRadius: 5, background: C.linea, color: C.tenue, justifyContent: 'center', alignItems: 'center', flexShrink: 0 }), x.siembra ?? '–'),
+                h('div', { opacity: fuera ? 0.4 : 1 }, await escudo(e, 30)),
+                texto(titular(21, { textTransform: 'none', fontWeight: gana ? 700 : 600, flex: 1, minWidth: 0, lineHeight: 1, color: fuera ? 'rgba(255,255,255,0.4)' : C.blanco, textDecoration: fuera ? 'line-through' : 'none', lineClamp: 2 }), e.nombre),
+              ]
+            : texto({ flex: 1, fontSize: 18, fontStyle: 'italic', color: 'rgba(255,255,255,0.4)', ...unaLinea }, x.pendiente ?? 'Por definir'),
+          texto(titular(28, { color: gana ? C.oro : C.blanco, flexShrink: 0 }), x.goles == null ? '' : `${x.goles}${x.penales != null ? ` (${x.penales})` : ''}`),
+        );
+      };
+      return h(
+        'div',
+        { ...panel({ borderRadius: 12, borderColor: l.ganador_id ? 'rgba(226,179,58,0.6)' : C.linea }), flexDirection: 'column', width: ancho, overflow: 'hidden' },
+        h(
+          'div',
+          { justifyContent: 'space-between', alignItems: 'center', height: 24, padding: '0 10px', background: 'rgba(0,0,0,0.35)', fontSize: 15, color: C.tenue },
+          texto(titular(17, { color: C.oro }), l.clave),
+          texto({ ...unaLinea }, p ? `${fechaCorta(p.fecha)}${p.hora ? ` · ${p.hora}` : ''}${p.estado === 'jugado' ? ' · Final' : ''}` : 'Por programar'),
+        ),
+        await fila(l.local),
+        await fila(l.visitante),
+      );
+    };
+    const columna = async (fase: string, llaves: Llave<Partido>[], ancho: number) =>
+      h(
+        'div',
+        { flexDirection: 'column', width: ancho, flexShrink: 0 },
+        texto(titular(24, { color: C.oro, letterSpacing: 1, justifyContent: 'center', height: 32 }), NOMBRE_FASE[fase as keyof typeof NOMBRE_FASE]),
+        h('div', { flexDirection: 'column', flex: 1, justifyContent: 'space-around' }, await Promise.all(llaves.map((l) => llaveImg(l, ancho)))),
+      );
+    // Anchos: octavos más anchos (nombres completos), luego cuartos y semis; el centro para el campeón.
+    const anchos: Record<string, number> = { octavos: 272, cuartos: 236, semifinal: 236, final: 236 };
+    const centroAncho = 1824 - 2 * lados.izq.reduce((t, r) => t + anchos[r.fase], 0) - 2 * lados.izq.length * 14;
+    const centro = h(
+      'div',
+      { flexDirection: 'column', width: centroAncho, flexShrink: 0, alignItems: 'center', justifyContent: 'center', gap: 22 },
+      h(
+        'div',
+        { flexDirection: 'column', alignItems: 'center', width: Math.min(290, centroAncho), padding: '20px 16px', borderRadius: 18, background: campeon ? C.cancha : C.panel, border: `3px solid ${campeon ? C.oro : C.linea}` },
+        texto(titular(32, { color: C.oro, letterSpacing: 3 }), 'Campeón'),
+        campeon
+          ? [h('div', { marginTop: 14 }, await escudo(campeon, 110)), texto(titular(30, { textTransform: 'none', marginTop: 12, textAlign: 'center', justifyContent: 'center' }), campeon.nombre)]
+          : [
+              h('div', { marginTop: 14, width: 110, height: 110, borderRadius: 110, border: `3px dashed ${C.linea}`, alignItems: 'center', justifyContent: 'center' }, texto(titular(64, { color: C.linea }), '?')),
+              texto({ fontSize: 20, color: C.tenue, marginTop: 12, fontStyle: 'italic' }, 'Ganador de la final'),
+            ],
+        texto({ fontSize: 18, color: C.tenue, marginTop: 6 }, t.programacion.filter((x) => x.fase === 'final').map((x) => fechaSinAnio(x.fecha)).join(' y ')),
+      ),
+      lados.final ? h('div', { flexDirection: 'column', alignItems: 'center' }, texto(titular(24, { color: C.oro, letterSpacing: 1, marginBottom: 6 }), 'Final'), await llaveImg(lados.final, Math.min(260, centroAncho))) : null,
+    );
+    const jugados = cuadro.rondas.flatMap((r) => r.llaves).filter((l) => l.ganador_id).map((l) => {
+      const g = d.por.equipos.get(l.ganador_id!)!.nombre;
+      return `✅ ${g}${l.partido ? ` (${l.partido.goles_local}-${l.partido.goles_visitante})` : ''}`;
+    });
+    lista.push({
+      id: 'eliminatoria',
+      seccion: 'Eliminatoria',
+      titulo: 'Cuadro de eliminatoria',
+      formato: 'horizontal',
+      pagina: '/eliminatoria/',
+      texto: `🏆 Así va el cuadro de eliminatoria de la ${t.nombre} ${t.temporada}. ${campeon ? `¡${campeon.nombre} es el campeón! 🥇` : `Quedan ${vivos} equipos con vida.`}${jugados.length ? `\n\nAvanzan:\n${jugados.join('\n')}` : ''}\n\n👉 ${sitio}/eliminatoria/\n\n${hashtags}`,
+      dibujar: async () =>
+        marcoHorizontal(
+          d,
+          'Eliminatoria',
+          campeon ? `Campeón: ${campeon.nombre}` : `${vivos} equipos con vida · En cada ronda, el mejor lugar de la tabla contra el peor`,
+          h(
+            'div',
+            { flex: 1, gap: 14, alignItems: 'stretch' },
+            await Promise.all(lados.izq.map((r) => columna(r.fase, r.llaves, anchos[r.fase]))),
+            centro,
+            await Promise.all(lados.der.toReversed().map((r) => columna(r.fase, r.llaves, anchos[r.fase]))),
+          ),
+        ),
     });
   }
 

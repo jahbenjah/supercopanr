@@ -438,6 +438,8 @@ export interface Llave<P extends PartidoBase = PartidoBase> {
   ronda: FaseEliminatoria;
   /** Clave corta: O1…O8, C1…C4, S1, S2, F. */
   clave: string;
+  /** Mejor lugar que le toca a la llave en su ronda (1 = la del mejor sembrado). */
+  orden: number;
   /** Partido de partidos.yaml; sin él, la llave es una proyección. */
   partido?: P;
   local: LadoLlave;
@@ -459,8 +461,9 @@ const CLAVE: Record<FaseEliminatoria, string> = { octavos: 'O', cuartos: 'C', se
 /**
  * Cuadro de eliminatoria a partir de la tabla general: clasifican los `clasifican` primeros
  * (potencia de 2) y se cruzan 1 vs último, 2 vs penúltimo… con el orden de ordenSiembra.
- * Cada llave toma su partido de partidos.yaml si existe (por los equipos que vienen de su
- * lado del cuadro); si no, muestra a los equipos proyectados o "Ganador X".
+ * Cada ronda siguiente se vuelve a sembrar: cuando ya se conocen todos los ganadores, el de
+ * mejor lugar en la general enfrenta al de peor lugar. Cada llave toma su partido de
+ * partidos.yaml si existe; si no, muestra a los equipos proyectados o qué lugar le toca.
  */
 export function cuadroEliminatoria<P extends PartidoBase>(general: { equipo_id: string }[], partidos: P[], clasifican: number): Cuadro<P> {
   const n = Math.min(clasifican, 2 ** Math.floor(Math.log2(Math.max(general.length, 1))));
@@ -483,60 +486,48 @@ export function cuadroEliminatoria<P extends PartidoBase>(general: { equipo_id: 
   };
 
   const salida: Cuadro<P>['rondas'] = [];
-  // Equipos que pueden llegar a cada llave de la ronda anterior (su "lado" del cuadro).
-  let subarboles: Set<string>[] = [];
   let anteriores: Llave<P>[] = [];
-  const orden = ordenSiembra(n);
 
   rondas.forEach((fase, r) => {
     const disponibles = partidos.filter((p) => p.fase === fase);
-    const tomar = (equipos: Set<string>) => {
-      const i = disponibles.findIndex((p) => equipos.has(p.local_id) || equipos.has(p.visitante_id));
+    const tomar = (equipos: string[]) => {
+      const i = disponibles.findIndex((p) => equipos.includes(p.local_id) || equipos.includes(p.visitante_id));
       return i < 0 ? undefined : disponibles.splice(i, 1)[0];
     };
-    const llaves: Llave<P>[] = [];
-    const nuevosSub: Set<string>[] = [];
     const total = n / 2 ** (r + 1);
+    // Cada ronda se vuelve a sembrar con la tabla general: el mejor lugar que sigue vivo
+    // contra el peor, el 2.º contra el penúltimo… (en octavos, con los n clasificados).
+    const vivos = r === 0 ? [] : anteriores.map((l) => l.ganador_id);
+    const completos = r > 0 && vivos.every(Boolean);
+    const sembrados = completos
+      ? [...(vivos as string[])].sort((a, b) => (siembra.get(a) ?? Infinity) - (siembra.get(b) ?? Infinity))
+      : [];
+    const posiciones = ordenSiembra(total * 2);
+    const llaves: Llave<P>[] = [];
     for (let k = 0; k < total; k++) {
       const clave = fase === 'final' ? 'F' : `${CLAVE[fase]}${k + 1}`;
-      let sub: Set<string>;
-      let proyeccion: [string | undefined, string | undefined];
-      let pendientes: [string, string];
-      if (r === 0) {
-        const [a, b] = [orden[2 * k], orden[2 * k + 1]];
-        proyeccion = [porSiembra(a), porSiembra(b)];
-        sub = new Set(proyeccion.filter((x): x is string => !!x));
-        pendientes = [`${a}.º general`, `${b}.º general`];
-      } else {
-        const [A, B] = [anteriores[2 * k], anteriores[2 * k + 1]];
-        sub = new Set([...subarboles[2 * k], ...subarboles[2 * k + 1]]);
-        proyeccion = [A.ganador_id, B.ganador_id];
-        pendientes = [`Ganador ${A.clave}`, `Ganador ${B.clave}`];
-      }
-      const p = tomar(sub);
-      // Con partido, el local va arriba si viene del lado de arriba del cuadro.
+      const [a, b] = [posiciones[2 * k], posiciones[2 * k + 1]];
+      const proyeccion: [string | undefined, string | undefined] = r === 0 ? [porSiembra(a), porSiembra(b)] : [sembrados[a - 1], sembrados[b - 1]];
+      const pendientes: [string, string] =
+        r === 0 ? [`${a}.º general`, `${b}.º general`] : [`${a}.º de los que pasen`, `${b}.º de los que pasen`];
+      const p = tomar(proyeccion.filter((x): x is string => !!x));
+      // Con partido, arriba va el mejor sembrado aunque la organización lo ponga de visita.
       let [arriba, abajo] = proyeccion;
-      if (p) {
-        const arribaEsVisita = r === 0 ? p.visitante_id === proyeccion[0] : subarboles[2 * k].has(p.visitante_id);
-        [arriba, abajo] = arribaEsVisita ? [p.visitante_id, p.local_id] : [p.local_id, p.visitante_id];
-      }
-      const llave: Llave<P> = { ronda: fase, clave, partido: p, local: lado(p, arriba, pendientes[0]), visitante: lado(p, abajo, pendientes[1]) };
+      if (p) [arriba, abajo] = p.visitante_id === proyeccion[0] ? [p.visitante_id, p.local_id] : [p.local_id, p.visitante_id];
+      const llave: Llave<P> = { ronda: fase, clave, orden: a, partido: p, local: lado(p, arriba, pendientes[0]), visitante: lado(p, abajo, pendientes[1]) };
       const g = p && ganadorDe(p);
       if (g) llave.ganador_id = g.ganador;
       llaves.push(llave);
-      nuevosSub.push(p ? new Set([...sub, p.local_id, p.visitante_id]) : sub);
     }
-    // Partidos que no caen en su lado del cuadro (p. ej. si la organización reacomoda): van a las llaves sin partido.
+    // Partidos que no caen en su llave (p. ej. si la organización reacomoda): van a las llaves sin partido.
     for (const p of disponibles) {
       const k = llaves.findIndex((l) => !l.partido);
       if (k < 0) break;
       const g = ganadorDe(p);
       llaves[k] = { ...llaves[k], partido: p, local: lado(p, p.local_id), visitante: lado(p, p.visitante_id), ganador_id: g?.ganador };
-      nuevosSub[k] = new Set([...nuevosSub[k], p.local_id, p.visitante_id]);
     }
     salida.push({ fase, llaves });
     anteriores = llaves;
-    subarboles = nuevosSub;
   });
 
   const eliminados: Cuadro<P>['eliminados'] = [];
@@ -550,6 +541,22 @@ export function cuadroEliminatoria<P extends PartidoBase>(general: { equipo_id: 
   }
   const final = salida.at(-1)?.llaves[0];
   return { rondas: salida, campeon_id: final?.ganador_id, eliminados, gruposTerminados };
+}
+
+/**
+ * Cuadro de dos lados con el campeón al centro: en cada ronda antes de la final, las llaves
+ * de los mejor sembrados (en octavos, las de los lugares 1 al 4) van a la izquierda y las
+ * demás a la derecha. Cada lado va ordenado de la primera ronda a la semifinal.
+ */
+export function ladosDelCuadro<P extends PartidoBase>(cuadro: Cuadro<P>) {
+  const previas = cuadro.rondas.filter((r) => r.fase !== 'final');
+  const lado = (llaves: Llave<P>[], izq: boolean) =>
+    llaves.filter((x) => x.orden <= llaves.length / 2 === izq).sort((x, y) => x.orden - y.orden);
+  return {
+    izq: previas.map((r) => ({ fase: r.fase, llaves: lado(r.llaves, true) })),
+    der: previas.map((r) => ({ fase: r.fase, llaves: lado(r.llaves, false) })),
+    final: cuadro.rondas.find((r) => r.fase === 'final')?.llaves[0],
+  };
 }
 
 /** Problemas de consistencia de un partido jugado (marcador vs. goles, goleadores de otro equipo). */

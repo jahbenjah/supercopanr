@@ -356,7 +356,7 @@ describe('eliminatoria', () => {
     const vacio = cuadroEliminatoria(general, grupos, 4);
     expect(vacio.rondas.map((r) => r.fase)).toEqual(['semifinal', 'final']);
     expect(vacio.rondas[0].llaves.map((l) => [l.local.equipo_id, l.visitante.equipo_id])).toEqual([['s1', 's4'], ['s2', 's3']]);
-    expect(vacio.rondas[1].llaves[0].local.pendiente).toBe('Ganador S1');
+    expect(vacio.rondas[1].llaves[0].local.pendiente).toBe('1.º de los que pasen');
     expect(vacio.eliminados.map((e) => e.equipo_id)).toEqual(['s5', 's6', 's7', 's8']);
 
     const cuadro = cuadroEliminatoria(
@@ -381,6 +381,23 @@ describe('eliminatoria', () => {
       { equipo_id: 's2', fase: 'semifinal', siembra: 2 },
       { equipo_id: 's3', fase: 'final', siembra: 3 },
     ]);
+  });
+
+  it('vuelve a sembrar cada ronda: el mejor lugar vivo contra el peor', () => {
+    // Clasifican 8 (cuartos): ganan s1, s8, s3 y s5 → semis 1.º vs 8.º y 3.º vs 5.º.
+    const cuartos = [
+      partido('s1', 's8', 0, 1, { fase: 'cuartos' }),
+      partido('s4', 's5', 0, 2, { fase: 'cuartos' }),
+      partido('s2', 's7', 0, 1, { fase: 'cuartos' }),
+      partido('s3', 's6', 3, 0, { fase: 'cuartos' }),
+    ];
+    const parcial = cuadroEliminatoria(general, [...grupos, ...cuartos.slice(0, 3)], 8);
+    expect(parcial.rondas[1].llaves[0].local).toMatchObject({ equipo_id: undefined, pendiente: '1.º de los que pasen' });
+
+    const cuadro = cuadroEliminatoria(general, [...grupos, ...cuartos, partido('s8', 's3', 1, 0, { fase: 'semifinal' })], 8);
+    const semis = cuadro.rondas[1].llaves.map((l) => [l.local.equipo_id, l.visitante.equipo_id]);
+    expect(semis).toEqual([['s3', 's8'], ['s5', 's7']]);
+    expect(cuadro.rondas[1].llaves[0]).toMatchObject({ ganador_id: 's8', local: { equipo_id: 's3', siembra: 3 } });
   });
 
   it('no marca eliminados de grupos mientras falten partidos', () => {

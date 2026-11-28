@@ -613,7 +613,9 @@
   sede_id: estadio-de-futbol-progreso-industrial
   local_id: potros-fc
   visitante_id: bosque-del-mamado
-  estado: programado
+  estado: jugado
+  goles_local: 8
+  goles_visitante: 1
 - id: octavos-juventus-naucalpan-tigres-y
   fase: octavos
   categoria: unica
@@ -622,7 +624,9 @@
   sede_id: deportivo-la-colmena
   local_id: juventus-naucalpan
   visitante_id: tigres-y
-  estado: programado
+  estado: jugado
+  goles_local: 5
+  goles_visitante: 1
 - id: octavos-carboneros-cahuacan-cv
   fase: octavos
   categoria: unica
@@ -631,7 +635,9 @@
   sede_id: deportivo-independencia
   local_id: carboneros
   visitante_id: cahuacan-cv
-  estado: programado
+  estado: jugado
+  goles_local: 6
+  goles_visitante: 3
 - id: octavos-flamengo-san-isidro-rgal
   fase: octavos
   categoria: unica
@@ -640,7 +646,9 @@
   sede_id: deportivo-la-colmena
   local_id: flamengo
   visitante_id: san-isidro-rgal
-  estado: programado
+  estado: jugado
+  goles_local: 2
+  goles_visitante: 4
 - id: octavos-club-colmena-atoleros
   fase: octavos
   categoria: unica

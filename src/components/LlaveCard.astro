@@ -1,0 +1,54 @@
+---
+// Tarjeta de una llave de la eliminatoria: clave, fecha, los dos equipos con su lugar
+// en la general y el marcador. Enlaza al partido cuando ya está programado.
+import TeamBadge from './TeamBadge.astro';
+import { fecha } from '../lib/datos';
+import type { LadoLlave, Llave } from '../lib/estadisticas';
+
+interface Props {
+  llave: Llave;
+  equipos: Map<string, { id: string; nombre: string; color: string; logo?: string }>;
+  sede?: string;
+}
+const { llave: l, equipos, sede } = Astro.props;
+const p = l.partido;
+const Tag = p ? 'a' : 'div';
+const marcador = (x: LadoLlave) => (x.goles == null ? '' : `${x.goles}${x.penales != null ? ` (${x.penales})` : ''}`);
+---
+<Tag
+  href={p ? `/partidos/${p.id}/` : undefined}
+  class:list={['tarjeta block w-full overflow-hidden no-underline', p ? 'transition hover:border-cancha hover:shadow' : 'border-dashed']}
+>
+  <div class="flex items-center justify-between bg-cancha-oscuro px-2.5 py-1 text-[11px] font-semibold text-white/80">
+    <span class="text-oro">{l.clave}</span>
+    <span class="truncate">
+      {p ? `${fecha(p.fecha)}${p.hora ? ` · ${p.hora}` : ''}` : 'Por programar'}
+      {p && p.estado === 'jugado' && ' · Final'}
+    </span>
+  </div>
+  {[l.local, l.visitante].map((lado) => {
+    const eq = lado.equipo_id ? equipos.get(lado.equipo_id) : undefined;
+    return (
+      <div
+        class:list={[
+          'flex h-10 items-center gap-2 border-t border-stone-100 px-2',
+          lado.avanza === true && 'bg-amber-50 font-bold',
+          lado.avanza === false && 'text-stone-400',
+        ]}
+      >
+        <span class:list={['h-6 w-1 shrink-0 rounded', lado.avanza ? 'bg-oro' : 'bg-transparent']}></span>
+        {eq ? (
+          <>
+            <span class="chip w-7 shrink-0 px-0 text-center tabular-nums">{lado.siembra ?? '–'}</span>
+            <span class:list={['shrink-0', lado.avanza === false && 'opacity-40 grayscale']}><TeamBadge equipo={eq} size={22} enlace={false} /></span>
+            <span class:list={['min-w-0 flex-1 truncate text-sm', lado.avanza === false && 'line-through']} title={eq.nombre}>{eq.nombre}</span>
+          </>
+        ) : (
+          <span class="min-w-0 flex-1 truncate text-sm italic text-stone-400">{lado.pendiente ?? 'Por definir'}</span>
+        )}
+        <span class="shrink-0 font-display text-lg font-bold tabular-nums">{marcador(lado)}</span>
+      </div>
+    );
+  })}
+  {sede && <p class="truncate border-t border-stone-100 px-2.5 py-1 text-[11px] text-stone-500">{sede}</p>}
+</Tag>
