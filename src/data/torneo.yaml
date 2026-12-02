@@ -39,8 +39,8 @@
     - { fecha: 2026-11-24, fase: grupos, partidos: 1 }
     - { fecha: 2026-11-27, fase: octavos, partidos: 4 }
     - { fecha: 2026-11-28, fase: octavos, partidos: 4 }
-    - { fecha: 2026-12-04, fase: cuartos, partidos: 4 }
-    - { fecha: 2026-12-05, fase: semifinal, partidos: 2 }
+    - { fecha: 2026-12-04, fase: cuartos, partidos: 2 }
+    - { fecha: 2026-12-05, fase: cuartos, partidos: 2 }
     - { fecha: 2026-12-12, fase: final, partidos: 1 }
 
   costos:

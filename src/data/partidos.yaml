@@ -657,7 +657,9 @@
   sede_id: san-ildefonso
   local_id: club-colmena
   visitante_id: atoleros
-  estado: programado
+  estado: jugado
+  goles_local: 3
+  goles_visitante: 1
 - id: octavos-juve-sitecom-aguila-pi
   fase: octavos
   categoria: unica
@@ -666,7 +668,9 @@
   sede_id: deportivo-la-colmena
   local_id: juve-sitecom
   visitante_id: aguila-pi
-  estado: programado
+  estado: jugado
+  goles_local: 5
+  goles_visitante: 1
 - id: octavos-atlantico-padrinos-infonavit-lobos-tlihuaca
   fase: octavos
   categoria: unica
@@ -675,7 +679,9 @@
   sede_id: deportivo-la-colmena
   local_id: atlantico-padrinos-infonavit
   visitante_id: lobos-tlihuaca
-  estado: programado
+  estado: jugado
+  goles_local: 5
+  goles_visitante: 2
 - id: octavos-deportivo-cedros-san-ildefonso
   fase: octavos
   categoria: unica
@@ -684,4 +690,42 @@
   sede_id: deportivo-la-colmena
   local_id: deportivo-cedros
   visitante_id: san-ildefonso
+  estado: jugado
+  goles_local: 2
+  goles_visitante: 1
+- id: cuartos-potros-fc-carboneros
+  fase: cuartos
+  categoria: unica
+  fecha: 2026-12-04
+  hora: "16:00"
+  sede_id: estadio-de-futbol-progreso-industrial
+  local_id: potros-fc
+  visitante_id: carboneros
+  estado: programado
+- id: cuartos-juventus-naucalpan-club-colmena
+  fase: cuartos
+  categoria: unica
+  fecha: 2026-12-04
+  hora: "19:00"
+  sede_id: deportivo-la-colmena
+  local_id: juventus-naucalpan
+  visitante_id: club-colmena
+  estado: programado
+- id: cuartos-juve-sitecom-san-isidro-rgal
+  fase: cuartos
+  categoria: unica
+  fecha: 2026-12-05
+  hora: "16:00"
+  sede_id: estadio-de-futbol-progreso-industrial
+  local_id: juve-sitecom
+  visitante_id: san-isidro-rgal
+  estado: programado
+- id: cuartos-atlantico-padrinos-infonavit-deportivo-cedros
+  fase: cuartos
+  categoria: unica
+  fecha: 2026-12-05
+  hora: "19:00"
+  sede_id: deportivo-la-colmena
+  local_id: atlantico-padrinos-infonavit
+  visitante_id: deportivo-cedros
   estado: programado
