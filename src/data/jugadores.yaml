@@ -1184,7 +1184,7 @@
 
 - id: jesus-antemate-cruz
   nombre: Jesus Antemate Cruz
-  numero: 21
+  numero: 100
   posicion: "Portero"
   edad: 25
   equipo_id: potros-fc
@@ -1192,7 +1192,7 @@
 
 - id: cesar-gumercindo-blancas-olvera
   nombre: Cesar Gumercindo Blancas Olvera
-  numero: 25
+  numero: 24
   posicion: "Delantero"
   edad: 34
   equipo_id: potros-fc
@@ -1200,7 +1200,7 @@
 
 - id: christofher-alexis-castillo-mejia
   nombre: Christofher Alexis Castillo Mejia
-  numero: 28
+  numero: 21
   posicion: "Delantero"
   edad: 34
   equipo_id: potros-fc
@@ -1208,7 +1208,7 @@
 
 - id: marlon-jair-castillo-mejia
   nombre: Marlon Jair Castillo Mejía
-  numero: 27
+  numero: 23
   posicion: "Defensa"
   edad: 32
   equipo_id: potros-fc
@@ -1248,7 +1248,7 @@
 
 - id: eduardo-alejandro-gonzales-garcia
   nombre: Eduardo Alejandro Gonzales García
-  numero: 7
+  numero: 4
   posicion: "Delantero"
   edad: 25
   equipo_id: potros-fc
@@ -1256,7 +1256,7 @@
 
 - id: gustavo-guillen-ruiz
   nombre: Gustavo Guillen Ruiz
-  numero: 26
+  numero: 7
   posicion: "Delantero"
   edad: 33
   equipo_id: potros-fc
@@ -1264,7 +1264,7 @@
 
 - id: edson-giovanni-hernandez-nolasco
   nombre: Edson Giovanni Hernández Nolasco
-  numero: 6
+  numero: 17
   posicion: "Medio"
   edad: 30
   equipo_id: potros-fc
@@ -1296,7 +1296,7 @@
 
 - id: josue-gael-moranchel-rocha
   nombre: Josue Gael Moranchel Rocha
-  numero: 24
+  numero: 6
   posicion: "Medio"
   edad: 21
   equipo_id: potros-fc
@@ -1344,7 +1344,7 @@
 
 - id: samuel-sanchez-rivera
   nombre: Samuel Sánchez Rivera
-  numero: 3
+  numero: 9
   posicion: "Medio"
   edad: 22
   equipo_id: potros-fc
@@ -1376,7 +1376,7 @@
 
 - id: leonardo-zarate-gabriel
   nombre: Leonardo Zárate Gabriel
-  numero: 4
+  numero: 2
   posicion: "Medio"
   edad: 23
   equipo_id: potros-fc
@@ -2386,7 +2386,7 @@
   nombre: Caudillo Vargas Hugo Jaret
   numero: 16
   posicion: "Medio"
-  edad: 13
+  edad: 18
   equipo_id: betis-carto
   foto: "/img/jugadores/caudillo-vargas-hugo-jaret.webp"
 
@@ -3552,7 +3552,7 @@
 
 - id: luis-yair-gutierrez-cruz
   nombre: Luis Yair Gutiérrez Cruz
-  numero: 11
+  numero: 115
   posicion: "Medio"
   edad: 30
   equipo_id: cahuacan-cv
@@ -3898,7 +3898,7 @@
   nombre: Soto Edwin Alvarez
   numero: 15
   posicion: "Portero"
-  edad: 14
+  edad: 18
   equipo_id: deportivo-cedros
   foto: "/img/jugadores/soto-edwin-alvarez.webp"
 
