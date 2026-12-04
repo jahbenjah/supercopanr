@@ -616,6 +616,16 @@
   estado: jugado
   goles_local: 8
   goles_visitante: 1
+  goles:
+    - { jugador_id: misael-ramirez-tobon, minuto: 54 }
+    - { jugador_id: eduardo-alejandro-gonzales-garcia, minuto: 7 }
+    - { jugador_id: eduardo-alejandro-gonzales-garcia, minuto: 9 }
+    - { jugador_id: javier-eduardo-velarde-grimaldo, minuto: 17 }
+    - { jugador_id: javier-eduardo-velarde-grimaldo, minuto: 22 }
+    - { jugador_id: eduardo-alejandro-gonzales-garcia, minuto: 33 }
+    - { jugador_id: javier-eduardo-velarde-grimaldo, minuto: 63 }
+    - { jugador_id: leonardo-zarate-gabriel, minuto: 71 }
+    - { jugador_id: victor-hugo-resendiz-aguilar, minuto: 88 }
 - id: octavos-juventus-naucalpan-tigres-y
   fase: octavos
   categoria: unica
@@ -627,6 +637,13 @@
   estado: jugado
   goles_local: 5
   goles_visitante: 1
+  goles:
+    - { jugador_id: erick-esau-barrera-chavez, minuto: 11 }
+    - { jugador_id: yosef-samuel-hernandez-medina, minuto: 20 }
+    - { jugador_id: obed-padilla-teran, minuto: 35 }
+    - { jugador_id: kevin-mauricio-cardona-gomez, minuto: 51 }
+    - { jugador_id: alan-javier-dimas-flores, minuto: 72 }
+    - { jugador_id: daniel-esau-garcia-leos, minuto: 87 }
 - id: octavos-carboneros-cahuacan-cv
   fase: octavos
   categoria: unica
@@ -638,6 +655,16 @@
   estado: jugado
   goles_local: 6
   goles_visitante: 3
+  goles:
+    - { jugador_id: bryan-alexis-cruz-ramirez, minuto: 17 }
+    - { jugador_id: uriel-martinez-jacinto, minuto: 29 }
+    - { jugador_id: rodrigo-casimiro-gutierrez, minuto: 33 }
+    - { jugador_id: bryan-alexis-cruz-ramirez, minuto: 41 }
+    - { jugador_id: fernando-gonzalez-rueda, minuto: 66 }
+    - { jugador_id: bryan-alexis-cruz-ramirez, minuto: 89 }
+    - { jugador_id: dylan-garcia-gallardo, minuto: 11 }
+    - { jugador_id: emiliano-rodrigo-acosta-martinez, minuto: 14 }
+    - { jugador_id: dylan-garcia-gallardo, minuto: 71 }
 - id: octavos-flamengo-san-isidro-rgal
   fase: octavos
   categoria: unica
@@ -649,6 +676,13 @@
   estado: jugado
   goles_local: 2
   goles_visitante: 4
+  goles:
+    - { jugador_id: luis-ernesto-reyes-olascoaga, minuto: 10 }
+    - { jugador_id: humberto-gil-mejia, minuto: 24 }
+    - { jugador_id: erick-robles-sandoval, minuto: 30 }
+    - { jugador_id: luis-ernesto-reyes-olascoaga, minuto: 52 }
+    - { jugador_id: alejandro-montoya-ruiz, minuto: 70 }
+    - { jugador_id: eduardo-aldair-mayen-pina, minuto: 78 }
 - id: octavos-club-colmena-atoleros
   fase: octavos
   categoria: unica
@@ -660,6 +694,11 @@
   estado: jugado
   goles_local: 3
   goles_visitante: 1
+  goles:
+    - { jugador_id: jorge-luis-rivas-rodriguez, minuto: 16 }
+    - { jugador_id: jasiel-jahir-gonzalez-lopez, minuto: 19 }
+    - { jugador_id: jasiel-jahir-gonzalez-lopez, minuto: 46 }
+    - { jugador_id: carlos-jair-sandoval-martinez, minuto: 63 }
 - id: octavos-juve-sitecom-aguila-pi
   fase: octavos
   categoria: unica
@@ -671,6 +710,13 @@
   estado: jugado
   goles_local: 5
   goles_visitante: 1
+  goles:
+    - { jugador_id: toledo-vargas-germyn-arcel, minuto: 10 }
+    - { jugador_id: moreno-daniel-velazquez, minuto: 37 }
+    - { jugador_id: toledo-vargas-germyn-arcel, minuto: 51 }
+    - { jugador_id: perez-vazquez-jose-de-jesus, minuto: 73 }
+    - { jugador_id: calixte-richkard, minuto: 81 }
+    - { jugador_id: gonzalez-cordova-luis-angel, minuto: 60 }
 - id: octavos-atlantico-padrinos-infonavit-lobos-tlihuaca
   fase: octavos
   categoria: unica
@@ -682,6 +728,14 @@
   estado: jugado
   goles_local: 5
   goles_visitante: 2
+  goles:
+    - { jugador_id: benitez-torres-cesar-antonio, minuto: 31 }
+    - { jugador_id: jose-luis-puebla-garcia, minuto: 40 }
+    - { jugador_id: jose-luis-puebla-garcia, minuto: 55 }
+    - { jugador_id: benitez-torres-cesar-antonio, minuto: 60 }
+    - { jugador_id: jose-luis-puebla-garcia, minuto: 75 }
+    - { jugador_id: sebastian-yanez-reyes, minuto: 70 }
+    - { jugador_id: jair-rodriguez-lopez, minuto: 78 }
 - id: octavos-deportivo-cedros-san-ildefonso
   fase: octavos
   categoria: unica
@@ -693,6 +747,10 @@
   estado: jugado
   goles_local: 2
   goles_visitante: 1
+  goles:
+    - { jugador_id: juan-esteban-neira-rojas, minuto: 50 }
+    - { jugador_id: armando-trenado-blancas, minuto: 60 }
+    - { jugador_id: ulises-aldair-garcia-martines, minuto: 72 }
 - id: cuartos-potros-fc-carboneros
   fase: cuartos
   categoria: unica
